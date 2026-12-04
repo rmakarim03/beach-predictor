@@ -723,6 +723,7 @@ table.inp td:last-child{text-align:right;font-weight:700;white-space:nowrap;padd
 .verdict{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
 .verdict.ok{background:#e6f4ea}
 .verdict.no{background:#fdecea}
+.verdict.mid{background:#fff4d6}
 .sim{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 .legend div{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
 .toggles label{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
@@ -1042,7 +1043,7 @@ function wireToggles(){
   });
 }
 
-function resultHTML(p){
+function resultHTML(p, self){
   const t = p.type;
   const w = p.why, sh = w.shares;
   const comb = (p.carb + p.lime), tot = comb + p.terr + S.w * p.volc;
@@ -1073,9 +1074,9 @@ function resultHTML(p){
       <tr><td>Nearest young volcano: ${fmtKm(w.volcKm)}${w.volcName && w.volcKm<400 ? ' ('+esc(w.volcName)+')':''}</td><td>volcanic ${p.volc.toFixed(1)}/2</td></tr>
     </table>
     <h2>Most similar top-50 beaches</h2>
-    ${M.similar(p, TOPR.map(b=>Object.assign({},b,{carb:b.p.carb,lime:b.p.lime,terr:b.p.terr,volc:b.p.volc})), 3)
-      .map(s=>`<div class="sim" data-lat="${s.b.lat}" data-lon="${s.b.lon}"><span><span class="dot" style="background:${COL[s.b.obs]}"></span> ${esc(s.b.beach)} <span class="tag">${esc(s.b.country)}</span></span><span class="tag">${SHORT[s.b.obs]}</span></div>`).join('')}
-    <div class="small muted" style="margin-top:6px">Closest match in the four input scores. Colour = their real sand.</div>`;
+    ${M.similar(p, TOPR.filter(b=>b!==self).map(b=>Object.assign({},b,{carb:b.p.carb,lime:b.p.lime,terr:b.p.terr,volc:b.p.volc})), 3)
+      .map(s=>`<div class="sim" data-lat="${s.b.lat}" data-lon="${s.b.lon}"><span><span class="dot" style="background:${COL[s.b.obs]}"></span> ${esc(s.b.beach)} <span class="tag">${esc(s.b.country)}</span></span><span class="tag">real: ${SHORT[s.b.obs]} · distance ${s.d.toFixed(1)}</span></div>`).join('')}
+    <div class="small muted" style="margin-top:6px">Top-50 beaches whose four scores (reef, limestone, land rock, volcanic) are closest to these. Distance 0 = identical scores. Dot colour = their real sand.</div>`;
 }
 function wireSim(){
   panel.querySelectorAll('.sim').forEach(el => el.onclick = () => {
@@ -1107,10 +1108,12 @@ function showBeach(b, kind){
   panel.innerHTML = `
     <div class="muted small">${kind==='top' ? 'Top-50 beach #' + b.rank : 'Random beach (draw ' + b.draw + ')'}</div>
     <div style="font-size:19px;font-weight:700;margin-bottom:10px">${esc(b.beach)} <span class="tag">${esc(b.country)}</span></div>
-    ${resultHTML(p)}
-    <div class="verdict ${hit?'ok':'no'}">
-      <b>Real sand: ${SHORT[b.obs]}</b> ${hit ? '✓ model correct' : (near ? '≈ right on carbonate vs not, wrong subtype' : '✗ model wrong')}<br>
-      <span class="small">${esc(b.note)}</span><br><span class="tag">Evidence: ${b.ev}</span>
+    ${resultHTML(p, b)}
+    <div class="verdict ${hit?'ok':(near?'mid':'no')}">
+      <div><b>Model said:</b> ${SHORT[p.type]} &nbsp;·&nbsp; <b>Real sand:</b> ${SHORT[b.obs]}</div>
+      <div style="margin:4px 0 6px"><b>${hit ? '✓ Right' : (near ? '½ Half right' : '✗ Wrong')}</b> ${hit ? '' : (near ? '– wrong exact type, but it correctly said this sand is ' + (isCarb(b.obs) ? 'carbonate' : 'not carbonate') + '.' : '– it said ' + (isCarb(p.type) ? 'carbonate' : 'not carbonate') + ', but the real sand is ' + (isCarb(b.obs) ? 'carbonate' : 'not carbonate') + '.')}</div>
+      <span class="small"><b>What sources say:</b> ${esc(b.note)}</span><br>
+      <span class="tag">How sure we are of the real sand: ${b.ev}</span>
     </div>` + back();
   wireSim(); wireBack();
 }
