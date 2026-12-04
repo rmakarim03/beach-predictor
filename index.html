@@ -759,11 +759,6 @@ input[type=range]{width:100%}
 <body>
 <header>
   <h1>Beach Sand Predictor<small>Group 16 · Do the world's top-rated beaches share their geology?</small></h1>
-  <nav>
-    <button data-v="predict" class="on">Predict</button>
-    <button data-v="results">Results</button>
-    <button data-v="about">How it works</button>
-  </nav>
 </header>
 <main>
   <section id="predict" class="view on">
@@ -1031,7 +1026,9 @@ function intro(){
       <label><input type="checkbox" id="tRand" checked> 50 random beaches</label>
       <label><input type="checkbox" id="tReef" checked> Coral reefs <span class="dot" style="background:#F0705F"></span></label>
       <label><input type="checkbox" id="tVolc"> Young volcanoes <span class="dot" style="background:#9b1c1c"></span></label>
-    </div>`;
+    </div>
+    <h2>Data</h2>
+    <div class="small muted">Rock types: Hartmann &amp; Moosdorf (2012), GLiM, CC-BY 3.0. Coral reefs: Natural Earth; Reef Check sites (Sully et al., 2019). Volcanoes: Smithsonian Global Volcanism Program. Rivers, coastline: Natural Earth. Top-50 list: World's 50 Best Beaches (2026).</div>`;
   wireToggles();
 }
 const layerState = {tTop:true, tRand:true, tReef:true, tVolc:false};
